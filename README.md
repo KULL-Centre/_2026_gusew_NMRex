@@ -11,11 +11,9 @@ The pipeline has five steps:
 2. **Chemical-shift trajectory:** each frame is mapped to a chemical shift with a lookup table of per-bin mean shifts for every residue.
 3. **Autocorrelation functions (ACFs):** the chemical-shift fluctuations give an ACF for each residue and nucleus.
 4. **ACF fit and R_ex:** the ACF is fitted with a sum of exponentials, and its amplitudes and correlation times give the theoretical R_ex as a function of the CPMG frequency.
-5. **Scaling to experiment:** the theoretical curves are fitted to the experimental dispersion data with one global scaling factor α and an intercept β per residue and nucleus. Residues are selected with an F-test criteria, analyzing only residues with significant chemical exchange.
+5. **Scaling to experiment:** the theoretical curves are fitted to the experimental dispersion data with one global scaling factor α and an intercept β per residue and nucleus. Residues are selected with an F-test criterion, analyzing only residues with significant chemical exchange.
 
-Optionally, the FES can be perturbed (e.g. with a linear slope γ) and the whole pipeline is run for every perturbation and replica, respectively. 
-
-Each analysis is defined in one config file.
+Optionally, the FES can be perturbed (e.g. with a linear slope γ) and the whole pipeline is run for every perturbation and replica. 
 
 ## Pipeline overview
 <img width="1600" alt="Pipeline overview" src="https://github.com/user-attachments/assets/06f1ff2a-5da2-4d9d-bec4-5237116996f1" />
@@ -46,7 +44,7 @@ python -m cpmgld prescreen example.py   # how many residues pass the F-test at d
 python -m cpmgld fit       example.py   # F-test (at one cutoff, previously chosen), ACF fit, R_ex curves, global scaling (alpha, beta) with experiment
 python -m cpmgld plot      example.py   # plots all figures from the saved fits
 ```
-`./scripts/run.sh` runs all steps in order (the example scripts).
+`./scripts/run.sh` runs all steps in order on scripts/example.py.
 
 ## Inputs (set in the config)
 - FES and perturbed FES files 
