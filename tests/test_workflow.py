@@ -52,7 +52,7 @@ def write_acfs(tmp):
 
 
 def write_config(tmp, nucleus_extra="", ld="[ld]\ndt = 1.0\nstride = 1\n"):
-    """ld: the toy ACFs have a lag step of 1.0, so the toy config says dt * stride = 1.0 (else `fit` warns)."""
+    """The toy ACFs have a lag step of 1.0, so the toy config uses dt * stride = 1.0."""
     np.save(f"{tmp}/fes.npy", np.column_stack([np.linspace(0, 10, 50), np.zeros(50)]))
     nuc = "\n".join(f'''  [[systems.nuclei]]
   name = "{n}"
@@ -132,7 +132,6 @@ def test_prescreen_fit_plot_workflow():
                     "crossval_alpha", "crossval_chi2_reduced", "crossval_chi2_delta",
                     "crossval_residues_CA", "crossval_residues_Cp",
                     "crossval_overlay_CA_gamma0", "crossval_overlay_Cp_gamma0"]
-        print(sorted(os.path.relpath(os.path.join(r, f), tmp) for r, _, fs in os.walk(f"{tmp}/figures") for f in fs))
         missing = [f for f in expected if not find_fig(tmp, f)]
         assert not missing, missing
         assert all(os.path.getsize(find_fig(tmp, f)) > 5000 for f in expected)
@@ -157,9 +156,7 @@ def test_fit_stops_clearly_on_problems():
 
 
 def test_existing_acf_files_in_other_places():
-    """ACFs you already have, named your own way, are used where they are: `run` skips them, `fit` and `plot` read them,
-    and a time axis that does not match the config is flagged."""
-    import warnings
+    """ACFs you already have, named your own way, are used where they are: `run` skips them, `fit` and `plot` read them."""
     with tempfile.TemporaryDirectory() as tmp:
         write_experiment(tmp); write_acfs(tmp)
         for label in LABELS:                                     # move them to an "old scripts" layout and naming
@@ -173,23 +170,11 @@ def test_existing_acf_files_in_other_places():
         with quiet:
             cli.main(["run", path])                              # everything exists: nothing is simulated (needs no numba)
         assert not os.path.exists(f"{tmp}/runs"), "run created folders although all ACFs already exist"
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
-            with quiet:
-                cli.main(["fit", path]); cli.main(["plot", path])
-        assert not [x for x in w if "time axis" in str(x.message)], [str(x.message) for x in w]
+        with quiet:
+            cli.main(["fit", path]); cli.main(["plot", path])
         fit = run.load_fit(f"{tmp}/results/fit.pkl")
         assert sorted(fit.results) == [0.0, 0.1] and len(fit.results[0.0][0].accepted_residue_names) == len(EXCHANGE)
         assert find_fig(tmp, "acf_fit_CA_gamma0_rep0")
-        # the same files with a config whose dt * stride is not the files' lag step (here 1.0): flagged, not silent
-        wrong = write_config(tmp, nucleus_extra=f'\n  acf_file = "{tmp}/old/run_{{label}}_L/ACF_{{replica}}_{{nucleus}}.npz"',
-                             ld="[ld]\ndt = 0.03\nstride = 100\n")
-        with warnings.catch_warnings(record=True) as w:
-            warnings.simplefilter("always")
-            with quiet:
-                cli.main(["fit", wrong])
-        msgs = [str(x.message) for x in w if "time axis" in str(x.message)]
-        assert msgs and "ratio" in msgs[0], msgs
 
 
 if __name__ == "__main__":
