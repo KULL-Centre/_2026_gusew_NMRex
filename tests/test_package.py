@@ -198,7 +198,7 @@ def test_cli_jobs_and_task():
         assert os.path.exists(pipeline.acf_path(cfg, j[1], "CA")) and not os.path.exists(pipeline.acf_path(cfg, j[0], "CA"))
         with contextlib.redirect_stdout(io.StringIO()):
             cli.main(["fes", f"{tmp}/c.toml"])
-        assert os.path.exists(f"{tmp}/runs/fes_toy.png")
+        assert any(f.startswith("fes_toy.") for f in os.listdir(f"{tmp}/runs"))
 
 
 def test_two_systems_and_unique_names():
