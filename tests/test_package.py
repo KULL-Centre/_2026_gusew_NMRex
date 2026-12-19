@@ -47,23 +47,19 @@ def test_perturbations():
         pass
 
 
-def test_acf_matches_original_and_axis():
-    def old(chem_shifts, corrdim, corrstride, dt):            # the original function
-        f = chem_shifts[:, ::corrstride].astype(np.float32, copy=False)
-        f -= f.mean(axis=1, keepdims=True)
-        n_res, N = f.shape
-        a = np.empty((n_res, N), dtype=np.float32)
-        for i in range(n_res):
-            F = np.fft.rfft(f[i], n=N); np.multiply(F, np.conjugate(F), out=F)
-            a[i] = np.fft.irfft(F, n=N)[:N]; del F; gc.collect()
-        a /= (N - np.arange(N))[None, :]
-        return a[:, :corrdim], np.arange(corrdim) * dt * corrstride
+def test_acf_matches_direct_and_axis():
     rng = np.random.default_rng(0)
     x = rng.normal(size=(7, 20000)).astype(np.float32) + np.sin(np.arange(20000) / 300.0)[None, :].astype(np.float32)
-    a0, t0 = old(x.copy(), 500, 2, 0.03)
     a1, t1 = acf.compute_all_acfs_fft(x.copy(), 500, 2, 0.03, 100)
-    assert np.abs(a0 - a1).max() < 1e-5
-    assert np.allclose(t1, t0 * 100)                                # only the stride factor differs
+
+    f = x[:, ::2].astype(np.float64)                      # same striding and mean removal as the function
+    f -= f.mean(axis=1, keepdims=True)
+    N = f.shape[1]
+    ref = np.array([[np.dot(f[i, :N - k], f[i, k:]) / (N - k) for k in range(500)]
+                    for i in range(f.shape[0])])          # direct (linear) unbiased autocorrelation
+    assert np.abs(a1 - ref).max() < 1e-4
+
+    assert np.allclose(t1, np.arange(500) * 0.03 * 2 * 100)   # time axis includes the stride factor
     assert abs(t1[1] - 0.03 * 2 * 100) < 1e-12
 
 
