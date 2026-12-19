@@ -7,11 +7,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 from cpmgld import cli, config
-from cpmgld.compare import run, scaling as cs
+from cpmgld.compare import run
 
 N_RES, NAMES = 12, ["CA", "Cp"]
 EXCHANGE = list(range(8))                       # residues 0..7 show exchange; 8..11 are flat
 LABELS = ["0.0", "0.1"]
+
+
+def find_fig(tmp, name):
+    """Path of figure `name`.png anywhere under tmp/figures (figures may be in subfolders), or None."""
+    for root, _, files in os.walk(f"{tmp}/figures"):
+        if f"{name}.png" in files:
+            return os.path.join(root, f"{name}.png")
+    return None
 
 
 def write_experiment(tmp):
@@ -87,10 +95,11 @@ out = "{tmp}/results/fit.pkl"
 [plot]
 figures_dir = "{tmp}/figures"
 format = "png"
-overlay_gammas = [0.0]
+overlay_x = [0.0]
 '''
     path = f"{tmp}/c.toml"
-    open(path, "w").write(text)
+    with open(path, "w") as fh:
+        fh.write(text)
     return path
 
 
@@ -101,9 +110,8 @@ def test_prescreen_fit_plot_workflow():
 
         with quiet:
             cli.main(["prescreen", path])
-        print(sorted(os.listdir(f"{tmp}/figures")) if os.path.isdir(f"{tmp}/figures") else "no figures dir")
         for f in ("residue_acceptance", "residue_acceptance_grid"):
-            assert os.path.exists(f"{tmp}/figures/{f}.png"), f
+            assert find_fig(tmp, f), f
 
         scan = run.run_prescreen(config.load_config(path))
         assert scan.n_accepted[scan.alphas <= 1e-6][-1] == len(EXCHANGE), scan.n_accepted      # flat residues are rejected
@@ -120,12 +128,13 @@ def test_prescreen_fit_plot_workflow():
         with quiet:
             cli.main(["plot", path])
         expected = ["chi2_total", "alpha_vs_gamma", "chi2_residues", "r2_intrinsic_CA", "r2_intrinsic_Cp",
-                    "overlay_CA_gamma0", "overlay_Cp_gamma0", "acf_fit_CA_gamma0", "acf_fit_Cp_gamma0", "crossval_alpha", "crossval_chi2_reduced",
-                    "crossval_chi2_delta", "crossval_residues_CA", "crossval_residues_Cp",
+                    "overlay_CA_gamma0", "overlay_Cp_gamma0", "acf_fit_CA_gamma0", "acf_fit_Cp_gamma0",
+                    "crossval_alpha", "crossval_chi2_reduced", "crossval_chi2_delta",
+                    "crossval_residues_CA", "crossval_residues_Cp",
                     "crossval_overlay_CA_gamma0", "crossval_overlay_Cp_gamma0"]
-        missing = [f for f in expected if not os.path.exists(f"{tmp}/figures/{f}.png")]
+        missing = [f for f in expected if not find_fig(tmp, f)]
         assert not missing, missing
-        assert all(os.path.getsize(f"{tmp}/figures/{f}.png") > 5000 for f in expected)
+        assert all(os.path.getsize(find_fig(tmp, f)) > 5000 for f in expected)
 
 
 def test_fit_stops_clearly_on_problems():
@@ -136,8 +145,10 @@ def test_fit_stops_clearly_on_problems():
             run.run_fit(config.load_config(path)); raise SystemExit("should fail")
         except FileNotFoundError as e:
             assert "1 ACF file(s) missing" in str(e)
-        text = open(path).read().replace('name = "Cp"\n  weights', 'name = "Cx"\n  weights', 1)       # nucleus name != dataset name
-        open(path, "w").write(text)
+        with open(path) as fh:
+            text = fh.read().replace('name = "Cp"\n  weights', 'name = "Cx"\n  weights', 1)       # nucleus name != dataset name
+        with open(path, "w") as fh:
+            fh.write(text)
         try:
             run.run_fit(config.load_config(path)); raise SystemExit("should fail")
         except ValueError as e:
@@ -168,7 +179,7 @@ def test_existing_acf_files_in_other_places():
         assert not [x for x in w if "time axis" in str(x.message)], [str(x.message) for x in w]
         fit = run.load_fit(f"{tmp}/results/fit.pkl")
         assert sorted(fit.results) == [0.0, 0.1] and len(fit.results[0.0][0].accepted_residue_names) == len(EXCHANGE)
-        assert os.path.exists(f"{tmp}/figures/acf_fit_CA_gamma0.png")
+        assert find_fig(tmp, "acf_fit_CA_gamma0")
         # the same files with a config whose dt * stride is not the files' lag step (here 1.0): flagged, not silent
         wrong = write_config(tmp, nucleus_extra=f'\n  acf_file = "{tmp}/old/run_{{label}}_L/ACF_{{replica}}_{{nucleus}}.npz"',
                              ld="[ld]\ndt = 0.03\nstride = 100\n")
