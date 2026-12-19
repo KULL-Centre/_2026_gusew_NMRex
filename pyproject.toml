@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cpmgld"
 version = "0.1.0"
 description = "LD on a perturbed FES -> chemical-shift ACFs -> CPMG R_ex theory scaled onto experiment"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy", "scipy", "matplotlib", "joblib", "numba"]
 
