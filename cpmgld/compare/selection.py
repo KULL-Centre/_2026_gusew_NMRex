@@ -6,7 +6,10 @@ Residue selection by the size of the dispersion itself, as in the K-Ras paper (n
     a residue is kept if  Rex > sigma_factor * sigma_Rex   (1.65 = 95 % confidence of exchange)
                      and  Rex > rex_min                    (5 s^-1)
     and, with several datasets, it must pass in ALL of them (like the F-test).
+    This only works in prescreen only for now. 
 """
+
+
 from __future__ import annotations
 
 from typing import Any, Dict, Optional, Sequence
