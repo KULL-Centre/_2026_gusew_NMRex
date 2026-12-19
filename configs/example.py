@@ -77,7 +77,7 @@ cfg = Config(
     ),
     fit=Fit(
         system="t4l",                          # whose ACFs to fit (default: the first system)
-        acf_fit="cpmgld.theory.acf_fit:ACF_fit",       # or ...:ACF_fit_3_coordim_robust
+        acf_fit="cpmgld.theory.acf_fit:ACF_fit",       
         r1rho_cpmg="cpmgld.theory.rex:R1_rho_cpmg",
         out=f"{project}/results/t4l_fit.pkl",             # `fit` saves here, `plot` reads it
     ),

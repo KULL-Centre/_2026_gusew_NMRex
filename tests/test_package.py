@@ -255,7 +255,7 @@ def test_single_copy_of_theory_functions():
     from cpmgld.compare import scaling
     from cpmgld.theory import acf_fit
     assert scaling.R1_rho_cpmg is rex.R1_rho_cpmg
-    assert scaling.ACF_fit_3_coordim is acf_fit.ACF_fit_3_coordim
+    assert scaling.ACF_fit is acf_fit.ACF_fit
     pars = np.array([[0.5, 10.0, 0.3, 100.0, 0.2, 1000.0]])
     r = rex.R1_rho_cpmg(pars, 3, 1.0 / np.array([40.0, 400.0]) * 1e3, nu_0=600)
     assert r.shape == (1, 2) and np.all(np.isfinite(r))
