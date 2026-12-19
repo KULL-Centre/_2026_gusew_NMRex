@@ -132,6 +132,7 @@ def test_prescreen_fit_plot_workflow():
                     "crossval_alpha", "crossval_chi2_reduced", "crossval_chi2_delta",
                     "crossval_residues_CA", "crossval_residues_Cp",
                     "crossval_overlay_CA_gamma0", "crossval_overlay_Cp_gamma0"]
+        print(sorted(os.path.relpath(os.path.join(r, f), tmp) for r, _, fs in os.walk(f"{tmp}/figures") for f in fs))
         missing = [f for f in expected if not find_fig(tmp, f)]
         assert not missing, missing
         assert all(os.path.getsize(find_fig(tmp, f)) > 5000 for f in expected)
