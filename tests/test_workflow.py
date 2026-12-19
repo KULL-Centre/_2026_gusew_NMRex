@@ -128,7 +128,7 @@ def test_prescreen_fit_plot_workflow():
         with quiet:
             cli.main(["plot", path])
         expected = ["chi2_total", "alpha_vs_gamma", "chi2_residues", "r2_intrinsic_CA", "r2_intrinsic_Cp",
-                    "overlay_CA_gamma0", "overlay_Cp_gamma0", "acf_fit_CA_gamma0", "acf_fit_Cp_gamma0",
+                    "overlay_CA_gamma0", "overlay_Cp_gamma0", "acf_fit_CA_gamma0_rep0", "acf_fit_Cp_gamma0_rep0",
                     "crossval_alpha", "crossval_chi2_reduced", "crossval_chi2_delta",
                     "crossval_residues_CA", "crossval_residues_Cp",
                     "crossval_overlay_CA_gamma0", "crossval_overlay_Cp_gamma0"]
@@ -180,7 +180,7 @@ def test_existing_acf_files_in_other_places():
         assert not [x for x in w if "time axis" in str(x.message)], [str(x.message) for x in w]
         fit = run.load_fit(f"{tmp}/results/fit.pkl")
         assert sorted(fit.results) == [0.0, 0.1] and len(fit.results[0.0][0].accepted_residue_names) == len(EXCHANGE)
-        assert find_fig(tmp, "acf_fit_CA_gamma0")
+        assert find_fig(tmp, "acf_fit_CA_gamma0_rep0")
         # the same files with a config whose dt * stride is not the files' lag step (here 1.0): flagged, not silent
         wrong = write_config(tmp, nucleus_extra=f'\n  acf_file = "{tmp}/old/run_{{label}}_L/ACF_{{replica}}_{{nucleus}}.npz"',
                              ld="[ld]\ndt = 0.03\nstride = 100\n")
