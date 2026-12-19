@@ -101,6 +101,7 @@ def test_prescreen_fit_plot_workflow():
 
         with quiet:
             cli.main(["prescreen", path])
+        print(sorted(os.listdir(f"{tmp}/figures")) if os.path.isdir(f"{tmp}/figures") else "no figures dir")
         for f in ("residue_acceptance", "residue_acceptance_grid"):
             assert os.path.exists(f"{tmp}/figures/{f}.png"), f
 
