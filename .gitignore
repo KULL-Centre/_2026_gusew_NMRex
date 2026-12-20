@@ -5,4 +5,4 @@ __pycache__/
 *.npz
 *.npy
 results*/
-figures*/
+figures*/!data/**/*.npy
