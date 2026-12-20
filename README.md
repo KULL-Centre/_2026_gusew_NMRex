@@ -60,5 +60,7 @@ The experimental CPMG relaxation-dispersion data of T4 lysozyme L99A used in the
 - `cpmgld/theory/`: ACF fit, R_ex
 - `cpmgld/compare/`: F-test, scaling, cross-validation
 - `cpmgld/plot/`: figures
+- `data`: experimental, fes, shifts and source data
+- `notebooks`: jupyter notebooks to reproduce figures and SI
 - `scripts/`: `run.sh` and `example.py`
 - `tests/`: tests
