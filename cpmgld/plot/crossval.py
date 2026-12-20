@@ -1,4 +1,4 @@
-"""Figures for the CA <-> C' alpha cross-validation (the numbers come from cpmgld.compare.crossval)."""
+"""Figures for the CA <-> C' alpha cross-validation (the numbers come from cpmgld.compare.crossval). Just a helper function. """
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence

@@ -11,7 +11,7 @@ from matplotlib.colors import Normalize
 from matplotlib import cm
 
 from ..compare.metrics import common_accepted_residues
-from .style import ORANGE, PURPLE, CMAP_DIV, panel_label, FIGSIZE, FIGSIZE_2, create_fig, create_fig_42, apply_style, apply_legend, outlined_line, savefig, x_label
+from .style import RED, BLUE, PURPLE, CMAP_DIV, panel_label, FIGSIZE, FIGSIZE_2, create_fig, create_fig_42, apply_style, apply_legend, outlined_line, savefig, x_label
 
 
 def plot_residue_overlays(
@@ -27,27 +27,7 @@ def plot_residue_overlays(
     save_fig: bool = False,
     save_path: Optional[str] = None,
 ):
-    """
-    Grid of per-residue panels for one gamma and one dataset (nucleus):
-    experimental CPMG points (with error bars), the experimental 2-state
-    exchange fit, and the scaled theoretical curve (mean +/- std across
-    replicas).
-
-    chi2_res_mean: optional {gamma: array-per-residue}, e.g. from
-        chi2_by_gr = aligned_per_residue_over_grid(
-            all_results, residue_order, lambda r: chi2_per_residue(r, datasets=[dataset_name])
-        )
-        chi2_res_mean, _ = mean_std_over_replicas(chi2_by_gr)
-    residue_order: which residues/order to plot; defaults to
-        common_accepted_residues(all_results) restricted to this gamma's
-        replicas.
-
-    Note: unlike the original version of this plot, v_cpmg / R_exp /
-    R_exp_err / R_theo_fit are pulled directly from
-    result.significant_accepted[name].datasets[d] -- there's no need to
-    look residues back up by index in a separate, un-filtered residues
-    array; that information is already carried on the result.
-    """
+   
     replicas = list(all_results[gamma].keys())
     ref_result = all_results[gamma][replicas[0]]
 
@@ -62,8 +42,7 @@ def plot_residue_overlays(
 
     d_index = ref_result.dataset_names.index(dataset_name)
 
-    # scaled theoretical curves for every replica, aligned by residue name:
-    # curves_by_residue[name] -> list of 1D arrays, one per replica
+
     curves_by_residue: Dict[str, List[np.ndarray]] = {name: [] for name in residue_order}
     for r in replicas:
         res_r = all_results[gamma][r]
@@ -100,9 +79,9 @@ def plot_residue_overlays(
             markeredgewidth=1, markeredgecolor='black', ecolor='gray', elinewidth=1,
             capsize=2, alpha=0.9, label='Experiment',
         )
-        ax.fill_between(v, tmean - tstd, tmean + tstd, color=ORANGE, alpha=0.2, linewidth=0)
+        ax.fill_between(v, tmean - tstd, tmean + tstd, color=RED, alpha=0.2, linewidth=0)
         ax.plot(
-            v, tmean, color=ORANGE, linewidth=2, label='LD',
+            v, tmean, color=RED, linewidth=2, label='LD',
             path_effects=[pe.Stroke(linewidth=3, foreground='0.2'), pe.Normal()],
         )
         ax.plot(v, fit, color='k', linewidth=2, label='Fit')
@@ -123,8 +102,7 @@ def plot_residue_overlays(
     for k in range(plot_idx, len(axs)):
         fig.delaxes(axs[k])
 
-    # axis labels centred on the whole figure, so they work for any grid shape (they used to sit at fixed
-    # positions chosen for a 10 x 10 grid)
+    
     fig.supxlabel(r"$\mathregular{\nu}_{\mathregular{CPMG}}\;(\mathregular{Hz})$", fontsize=15, y=0.0)
     fig.supylabel(r"R$^{\mathregular{ex}}_{\mathregular{CPMG}}\;(\mathregular{s}^{-1})$", fontsize=15, x=0.0)
 
@@ -141,20 +119,14 @@ def plot_residue_overlays(
 
 
 def plot_chi2(chi2_mean, chi2_std, chi2_raw, save_fig=False, save_path="chi2_total.pdf"):
-    """
-    chi2_mean, chi2_std: {gamma: float}, e.g. from
-        chi2_by_gr = extract_over_grid(all_results, lambda r: total_chi2(r, datasets=datasets))
-        chi2_mean, chi2_std = mean_std_over_replicas(chi2_by_gr)
-    chi2_raw: {gamma: {replica: float}} -- the un-averaged per-replica values
-        (chi2_by_gr above), plotted as a grey background scatter.
-    """
+    
     fig, ax = create_fig_42()
 
     keys = sorted(chi2_mean.keys())
     x = np.array(keys)
     y = np.array([chi2_mean[a] for a in keys])
 
-    ax.scatter(x, y, s=80, color=PURPLE, edgecolor="0.15", linewidth=0.9, zorder=2)
+    ax.scatter(x, y, s=80, color=BLUE, edgecolor="0.15", linewidth=0.9, zorder=2)
 
     for a in keys:
         vals = np.array(list(chi2_raw[a].values()))
@@ -175,18 +147,14 @@ def plot_chi2(chi2_mean, chi2_std, chi2_raw, save_fig=False, save_path="chi2_tot
 
 
 def plot_global_gamma_trend(a_global_mean, a_global_std, save_fig=False, save_path="global_gamma_trend.pdf"):
-    """
-    a_global_mean, a_global_std: {gamma: float}, e.g. from
-        alpha_by_gr = extract_over_grid(all_results, lambda r: r.alpha_global)
-        a_global_mean, a_global_std = mean_std_over_replicas(alpha_by_gr)
-    """
+    
     fig, ax = create_fig()
 
     x = np.array(sorted(a_global_mean.keys()))
     y = np.array([a_global_mean[k] for k in x])
     y_err = np.array([a_global_std[k] for k in x])
 
-    ax.scatter(x, y, s=50, color=PURPLE, edgecolor="0.15", linewidth=0.8, zorder=3)
+    ax.scatter(x, y, s=50, color=BLUE, edgecolor="0.15", linewidth=0.8, zorder=3)
     ax.errorbar(x, y, yerr=y_err, fmt='o', ecolor='0.3', elinewidth=1, capsize=2, zorder=2)
 
     apply_style(ax, xlabel=x_label(), ylabel=r"$\mathregular{\alpha}$")
@@ -207,16 +175,7 @@ def plot_residue_gamma_overlay(
     residue_order, beta_mean, beta_std, gammas, dataset_name="",
     save_fig=False, save_path="residue_gamma_overlay.pdf",
 ):
-    """
-    residue_order: from common_accepted_residues(all_results) -- NOT a
-        residue list taken from a single gamma, since accepted sets can
-        differ across gammas (see module docstring).
-    beta_mean, beta_std: {gamma: array aligned to residue_order}, e.g.
-        beta_by_gr = aligned_per_residue_over_grid(
-            all_results, residue_order, lambda r: r.beta_per_residue[dataset_name]
-        )
-        beta_mean, beta_std = mean_std_over_replicas(beta_by_gr)
-    """
+    
     fig, ax = create_fig_42()
 
     x = np.arange(len(residue_order))
@@ -259,21 +218,6 @@ def plot_chi2_residues(
     chi2_res_mean, chi2_res_std, chi2_res_raw, residue_order,
     save_fig=False, save_path="chi2_residues.pdf", ncols=6,
 ):
-    """
-    residue_order: from common_accepted_residues(all_results).
-    chi2_res_mean, chi2_res_std: {gamma: array aligned to residue_order}.
-    chi2_res_raw: {gamma: {replica: array aligned to residue_order}} -- the
-        un-averaged values, from aligned_per_residue_over_grid directly
-        (before calling mean_std_over_replicas), plotted as grey background
-        scatter.
-    ncols: panels per row (never more columns than residues, so a handful of
-        residues doesn't leave the figure mostly empty).
-
-    Every panel has its OWN y scale, so every panel keeps its y tick numbers.
-    Only the gamma axis is decluttered: gamma tick numbers and the gamma label
-    appear on the bottom-most panel of each column (which, when the last row is
-    only partly filled, includes panels in the row above it).
-    """
     keys = sorted(chi2_res_mean.keys())
     n_residues = len(residue_order)
 
@@ -303,11 +247,10 @@ def plot_chi2_residues(
                 edgecolor='black', linewidth=0.4, zorder=1,
             )
 
-        ax.scatter(x, y, s=45, color=PURPLE, edgecolor="0.15", linewidth=0.8, zorder=3)
+        ax.scatter(x, y, s=45, color=BLUE, edgecolor="0.15", linewidth=0.8, zorder=3)
         ax.errorbar(x, y, yerr=yerr, fmt='none', ecolor='0.3', elinewidth=1, capsize=2, zorder=2)
 
-        # ylim must cover the raw per-replica scatter too, not just the mean
-        # points -- otherwise replica spread gets clipped off at the panel edges
+       
         raw_vals = np.concatenate([np.array([v[i] for v in chi2_res_raw[a].values()]) for a in keys])
         all_panel_vals = np.concatenate([y, raw_vals])
         finite_y = all_panel_vals[np.isfinite(all_panel_vals)]
@@ -324,8 +267,7 @@ def plot_chi2_residues(
             xlabel=x_label() if is_bottom else None,
             ylabel=r'$\chi^{2}_{res}$' if col == 0 else None,
         )
-        # set AFTER apply_style (which resets tick label size). y numbers stay on for
-        # EVERY panel because each panel has its own y scale.
+        
         ax.tick_params(axis='both', which='major', labelsize=9)
         ax.tick_params(axis='y', labelleft=True)
         ax.tick_params(axis='x', labelbottom=is_bottom)

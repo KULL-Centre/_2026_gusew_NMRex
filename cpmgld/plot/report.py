@@ -28,7 +28,7 @@ def _path(cfg, name: str) -> str:
 
 
 def _save_all_open(cfg, path):
-    """The plotting functions save the main format themselves; also save the others, then close."""
+   
     for num in plt.get_fignums():
         save_other_formats(plt.figure(num), path, cfg.plot.format)
     plt.close("all")

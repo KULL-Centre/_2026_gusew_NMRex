@@ -1,4 +1,4 @@
-"""Intermediate check, drawn from simulation output only (no experimental data):
+"""Intermediate check, drawn from simulation output only 
   fes_check  - is each LD run converged to the FES it was given?  (F_est = -kT ln p vs F, whole run and its two halves)"""
 import os
 

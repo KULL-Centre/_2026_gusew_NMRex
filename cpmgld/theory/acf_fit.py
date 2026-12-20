@@ -8,7 +8,7 @@ def ACF_fit(tauaxis, ACF_all):
     term with tau = 10*tau3)."""
     n_residues = ACF_all.shape[0]
     ACF_all_fit = np.zeros_like(ACF_all)
-    pars_fit = np.zeros((n_residues, 8))  
+    pars_fit = np.zeros((n_residues, 6))  
 
     for i in range(n_residues):
         acf0 = ACF_all[i, 0]
@@ -42,6 +42,6 @@ def ACF_fit(tauaxis, ACF_all):
         a4 = acf0 - (a1 + a2 + a3)
 
         ACF_all_fit[i] = fit_func(tauaxis, *pars)
-        pars_fit[i] = [a1, tau1, a2, tau2, a3, tau3, a4, 10 * tau3]
+        pars_fit[i] = [a1, tau1, a2, tau2, a3, tau3]
 
     return ACF_all_fit, pars_fit

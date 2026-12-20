@@ -114,15 +114,7 @@ def compare_acf_fits_across_gamma(
     xscale: str = "log",
     cmap_name: str = "coolwarm",
 ):
-    """
-    Overlay the FITTED curve (not the raw data, to keep it readable) for one
-    residue across several gammas, colour-coded by gamma -- the direct way to
-    see whether the fit actually changes with gamma, rather than inferring it
-    from a downstream number like alpha or chi2.
-
-    results_by_gamma: {gamma: ScalingPipelineResult} -- e.g. one replica's
-    slice of your results_CA dict: {g: results_CA[g][0] for g in gammas}.
-    """
+    
     from matplotlib.colors import Normalize
     from matplotlib import cm
 

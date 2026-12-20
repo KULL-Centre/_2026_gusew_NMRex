@@ -59,7 +59,7 @@ class ExperimentDataset:
     R_exp_err: str                              # experimental errors curves
     R_exp_fit: str                              # fits to the experimental curves    
     v_cpmg: str                                 # frequency 
-    nu_0: float = 600.0                         # Larmor frequency of this nucleus in MHz (goes to R1_rho_cpmg)
+    nu_0: float                                 # Larmor frequency of this nucleus in MHz (goes to R1_rho_cpmg)
 
 
 @dataclass
@@ -79,7 +79,7 @@ class Fit:
     replicas: List[int] = field(default_factory=list)   
     acf_fit: str = "cpmgld.theory.acf_fit:ACF_fit"
     r1rho_cpmg: str = "cpmgld.theory.rex:R1_rho_cpmg"
-    r1rho_order: int = 4
+    r1rho_order: int = 3
     out: str = "results/fit.pkl"
 
 

@@ -3,10 +3,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
 
 
-# ---- look of Nature Communications 2026, s41467-026-73067-3 (Streit et al.) ----------------
-# small sans-serif text, thin full box with inward ticks, light dashed grid, bold lowercase
-# panel letters, orange/purple data colours, frameless legends, blue-green sequential map.
-ORANGE = "#F5A31A"
+RED = "#d62728"
 PURPLE = "#7A1180"
 BLUE = "#2A6FBB"
 GREY = "0.6"

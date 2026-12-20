@@ -49,23 +49,6 @@ def plot_residue_acceptance_grid(
 ):
     """
     Per-residue accepted/rejected status at every alpha cutoff scanned --
-    ALL residues you passed in are shown on the x-axis (not just the ones
-    with usable data), alpha cutoff on the (log, inverted) y-axis, so
-    stricter cutoffs are toward the top. A horizontal dashed line marks
-    `selected_alpha`, whichever value you settle on for the real run.
-
-    Residues excluded during filtering (missing/inconsistent data in at
-    least one dataset -- scan.residues_missing) never appear in
-    accepted_by_alpha/rejected_by_alpha for any alpha, so without this they
-    would just be silently absent from the plot with no indication they
-    exist at all. They're now shown as a shaded "No data" column spanning
-    the full alpha range, with their x-axis label colored to match, so a
-    residue with no data reads differently from one that was tested and
-    simply never passed.
-
-    (Renamed from your original plot_residue_vs_gamma -- this plots against
-    the F-test's alpha significance cutoff, not the gamma perturbation used
-    elsewhere in the pipeline; keeping the old name risked confusing the two.)
     """
     residue_order = scan.residues_all
     residue_to_x = {residue: i for i, residue in enumerate(residue_order)}
@@ -73,7 +56,7 @@ def plot_residue_acceptance_grid(
 
     fig, ax = plt.subplots(figsize=(36, 8), dpi=300)
 
-    # "no data" column, drawn first so accepted/rejected points sit on top
+    
     for name in scan.residues_missing:
         x = residue_to_x[name]
         ax.axvspan(x - 0.5, x + 0.5, color="#c0392b", alpha=0.08, zorder=0, linewidth=0)
