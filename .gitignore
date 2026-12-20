@@ -6,3 +6,7 @@ __pycache__/
 *.npy
 results*/
 figures*/!data/**/*.npy
+# but keep the data files
+!data/**/*.npy
+!data/**/*.npz
+!data/**/*.pkl
