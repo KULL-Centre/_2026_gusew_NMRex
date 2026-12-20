@@ -1,5 +1,4 @@
-# Modeling protein chemical exchange dynamics probed by NMR relaxation dispersion
-This repository contains code that was used in the work "Modeling protein chemical exchange dynamics probed by NMR relaxation dispersion". 
+This repository contains code that was used in the work **Modeling protein chemical exchange dynamics probed by NMR relaxation dispersion**. 
 
 # cpmgld
 
@@ -52,7 +51,7 @@ python -m cpmgld plot      example.py   # plots all figures from the saved fits
 - Experimental CPMG data: R_ex, errors, fit, ν_CPMG
 
 ## Experimental data
-The experimental CPMG relaxation-dispersion data of T4 lysozyme L99A used in the paper are from Bouvignies et al., *Nature* **477**, 111–114 (2011), [doi:10.1038/nature10349](https://doi.org/10.1038/nature10349). The format the package expects is shown in `tests/test_workflow.py`, which uses synthetic data.
+The experimental CPMG relaxation-dispersion data of T4 lysozyme L99A used in the paper are from Bouvignies et al., Nature 477, 111–114 (2011), [doi:10.1038/nature10349](https://doi.org/10.1038/nature10349). They are included in `data/experimental/` in the format the code expects (the same format as the synthetic data in `tests/test_workflow.py`).
 
 ## Layout
 - `cpmgld/sim/`: LD, chemical shifts, ACFs
