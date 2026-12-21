@@ -2,14 +2,13 @@
 
 Converts q(t) from the Langevin dynamics into one chemical-shift trace per residue with a lookup table:
 
-    shift_i(t) = table[i, bin(q(t))]
 
 Inputs
     q_traj          (n_frames,)  LD trajectory along the reaction coordinate
     fes             (n_bins, 2)  FES grid: column 0 = rc, column 1 = F
     fes_dt          grid spacing of the FES
     all_w_mean_res  (n_res, n_bins)  mean chemical shift of each residue in each FES bin
-                    (per-bin mean over the MD/BioEmu frames, not a weighted mean)
+                    (per-bin mean over the MD frames)
 Output
     (n_res, n_frames)  chemical shifts, passed on to the ACF step
 """

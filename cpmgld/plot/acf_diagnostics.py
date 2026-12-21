@@ -1,4 +1,5 @@
 """
+Helper functions for debugging.
 cpmg_acf_diagnostics.py
 
 Look directly at what the ACF fit actually produced -- raw ACF vs. the fitted

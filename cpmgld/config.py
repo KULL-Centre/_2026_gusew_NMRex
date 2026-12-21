@@ -54,12 +54,12 @@ class Run:
 
 @dataclass
 class ExperimentDataset:
-    name: str                                   # must equal a nucleus name of the system (e.g. "CA", "Cp")
+    name: str                                   # must equal a nucleus name of the system (e.g. "CA", "Cp", "N")
     R_exp: str                                  # experimental curves
     R_exp_err: str                              # experimental errors curves
     R_exp_fit: str                              # fits to the experimental curves    
     v_cpmg: str                                 # frequency 
-    nu_0: float                                 # Larmor frequency of this nucleus in MHz (goes to R1_rho_cpmg)
+    nu_0: float                                 # Larmor frequency of this nucleus 
 
 
 @dataclass
@@ -69,8 +69,8 @@ class Experiment:
     beta_value_cutoff: float = 1e-6             # F-test cutoff (the `alpha` argument of the scaling pipeline)
     cutoff_scan: List[float] = field(default_factory=lambda: [1e-10, 1e-8, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1])
     selection: str = "f_test"     # "f_test" (beta-value cutoff) or "rex"
-    rex_sigma: float = 1.65       # "rex": Rex must be > rex_sigma * its error
-    rex_min: float = 5.0          # "rex": and > rex_min (s^-1)
+    rex_sigma: float = 1.65       
+    rex_min: float = 5.0          
 
 
 @dataclass
@@ -106,7 +106,7 @@ class Config:
 
 
 def load_config(path) -> Config:
-    """`config.py` (defines `cfg = Config(...)`) or `config.toml`; both give the same Config."""
+    
     path = str(path)
     if path.endswith(".py"):
         cfg = runpy.run_path(path).get("cfg")

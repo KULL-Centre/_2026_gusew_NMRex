@@ -42,7 +42,7 @@ Pipeline stages
                                  function that repeats step 4 over
                                  a grid of (gamma, replica) values and
                                  returns a single nested dict of results
-                                 instead of a dozen parallel dictionaries. (used for perturbations, convenience function )
+                                 instead of a dozen parallel dictionaries. (used for perturbations, convenience function)
 """
 
 from __future__ import annotations
@@ -75,16 +75,6 @@ def _check_same_length(name_lengths: Dict[str, int]) -> None:
 
 
 def _broadcast_per_dataset(value: Any, dataset_names: Sequence[str], param_name: str) -> Dict[str, Any]:
-    """
-    Normalize a parameter that may be given once (shared across every
-    dataset), as a dict keyed by dataset name, or as a list in
-    dataset_names order, into a dict keyed by dataset name.
-
-    - None            -> {name: None for every name}
-    - dict             -> must contain every name in dataset_names
-    - list/tuple       -> must have exactly len(dataset_names) entries
-    - anything else    -> broadcast the same value to every dataset
-    """
     if value is None:
         return {name: None for name in dataset_names}
     if isinstance(value, dict):
@@ -127,8 +117,8 @@ def filter_datasets(
     dataset_names: Optional[Sequence[str]] = None,
 ) -> FilteredDatasets:
     """
-    Keep only residues that have usable, consistently-shaped data in EVERY
-    dataset: a valid ACF entry AND matching-length experiment/error/fit/
+    Keep only residues that have usable, consistently-shaped data in every
+    dataset: a valid ACF entry and matching-length experiment/error/fit/
     frequency arrays. Works for any number of datasets, each with its own
     ACF array.
     """
@@ -397,12 +387,12 @@ def global_fit_alpha_beta(
 
         R_exp[d][i] = alpha_global * R_theo[d][i] + beta[d][i]
 
-    - ONE alpha_global, shared by every dataset and every residue.
-    - ONE beta per (dataset, residue) pair -- i.e. a residue-specific
-      "R2 intrinsic" allowed to differ between datasets.
+    - one alpha_global, shared by every dataset and every residue.
+    - one beta per (dataset, residue) pair -- i.e. a residue-specific
+    - "R2 intrinsic" allowed to differ between datasets.
 
     Datasets, and residues within a dataset, may have different numbers of
-    CPMG points (based on the exp data). r_theo_datasets[d][i] is that dataset's OWN theoretical
+    CPMG points (based on the exp data). r_theo_datasets[d][i] is that dataset's own theoretical
     curve for residue i (e.g. already computed with that nucleus's own ACF
     fit and its own nu_0) -- this function only does the linear scaling.
     Works the same with only one nuclei or multiple. 
@@ -476,7 +466,7 @@ def global_fit_alpha_beta(
         d_ids = np.asarray(d_ids, dtype=np.int64)
         r_ids = np.asarray(r_ids, dtype=np.int64)
         a_global = params[0]
-        # params[1:] packs beta as (n_datasets, n_valid) row-major
+        
         betas = np.asarray(params[1:], dtype=float).reshape(n_datasets, n_valid)
         beta = betas[d_ids, r_ids]
         return a_global * x + beta
@@ -575,7 +565,7 @@ def run_scaling_pipeline(
         (r1rho_cpmg_fn's own defaults apply).
     acf_fit_fn : callable(tauaxis, ACF_accepted) -> (ACF_all_fit, pars_fit)
         Defaults to `ACF_fit`.
-    r1rho_cpmg_fn : callable(pars, order, taucpmg=..., **kwargs) -> array
+    r1rho_cpmg_fn : callable(pars, order,  **kwargs) -> array
         Defaults to `R1_rho_cpmg` if not given.
     """
     if acf_fit_fn is None:
@@ -650,7 +640,7 @@ def run_scaling_pipeline(
                 raise ValueError(f"Dataset '{name}', residue {accepted_residue_names[j]}: v_cpmg has zero points.")
 
             R_theo = np.asarray(
-                r1rho_cpmg_fn(pars_fit_d[j:j + 1], r1rho_order, taucpmg=1.0 / (4*v), **kwargs_d),
+                r1rho_cpmg_fn(pars_fit_d[j:j + 1], r1rho_order, taucpmg=1.0 / v, **kwargs_d),
                 dtype=float,
             )
 
@@ -744,21 +734,7 @@ def run_scaling_pipeline_all_gammas(
     """
     Run `run_scaling_pipeline` over every (gamma, replica) combination and
     return one nested dict: results[gamma][replica] -> ScalingPipelineResult.
-
-    `acf_path_template` is formatted with `gamma=`, `replica=` and
-    `dataset=` for each dataset name, e.g.:
-
-        # one shared ACF file per (gamma, replica), same for every nucleus:
-        acf_path_template = "/path/run_{gamma}_L/ACF_{replica}.npz"
-
-        # a separate ACF file per nucleus:
-        acf_path_template = {
-            "CA": "/path/run_{gamma}_L/ACF_CA_{replica}.npz",
-            "Cp": "/path/run_{gamma}_L/ACF_Cp_{replica}.npz",
-        }
-        # (or, equivalently, a single template using {dataset}:
-        #  "/path/run_{gamma}_L/ACF_{dataset}_{replica}.npz")
-        if only one nuclei is used.
+    
     """
     template_by_name = _broadcast_per_dataset(acf_path_template, dataset_names, "acf_path_template")
     results: Dict[Any, Dict[Any, ScalingPipelineResult]] = {g: {} for g in gammas}

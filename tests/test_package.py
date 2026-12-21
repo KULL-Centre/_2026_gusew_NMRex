@@ -23,7 +23,7 @@ import fake_stages
 
 def double_well(n=300, barrier=60.0):
     rc = np.linspace(3.0, 29.0, n)
-    F = barrier * ((rc - 16) ** 2 / 100 - 1) ** 2             # wells at 6 and 26, barrier height `barrier` at 16
+    F = barrier * ((rc - 16) ** 2 / 100 - 1) ** 2             
     return rc, F
 
 
@@ -33,10 +33,10 @@ def test_perturbations():
     assert np.array_equal(fes.none(rc, F, beta=beta), F)
     G = fes.gaussian_barrier(rc, F, beta=beta, A_kT=2.0, x0=16.0, sigma=2.0)
     i = np.argmin(abs(rc - 16.0))
-    assert abs((G - F)[i] - 2.0 / beta) < 0.02                       # +2 kT at x0
-    assert np.all(G - F >= 0) and (G - F)[0] < 1e-6                  # local bump
+    assert abs((G - F)[i] - 2.0 / beta) < 0.02                       
+    assert np.all(G - F >= 0) and (G - F)[0] < 1e-6                  
     L = fes.linear_slope(rc, F, beta=beta, slope_kT=0.1)
-    assert abs((L - F)[len(rc) // 2 - 1] + (L - F)[len(rc) // 2]) < 1e-9 * 100 + 0.05   # antisymmetric about the middle
+    assert abs((L - F)[len(rc) // 2 - 1] + (L - F)[len(rc) // 2]) < 1e-9 * 100 + 0.05   
     F2, label = fes.apply_perturbation(rc, F, {"kind": "gaussian_barrier", "A_kT": 2.0, "x0": 16.0, "sigma": 2.0}, beta)
     assert label == "gaussian_barrier_A_kT2_sigma2_x016", label
     F3, label = fes.apply_perturbation(rc, F, {"kind": "fake_stages:flatten_middle", "frac": 0.5, "label": "half"}, beta)
@@ -52,14 +52,14 @@ def test_acf_matches_direct_and_axis():
     x = rng.normal(size=(7, 20000)).astype(np.float32) + np.sin(np.arange(20000) / 300.0)[None, :].astype(np.float32)
     a1, t1 = acf.compute_all_acfs_fft(x.copy(), 500, 2, 0.03, 100)
 
-    f = x[:, ::2].astype(np.float64)                      # same striding and mean removal as the function
+    f = x[:, ::2].astype(np.float64)                      
     f -= f.mean(axis=1, keepdims=True)
     N = f.shape[1]
     ref = np.array([[np.dot(f[i, :N - k], f[i, k:]) / (N - k) for k in range(500)]
-                    for i in range(f.shape[0])])          # direct (linear) unbiased autocorrelation
+                    for i in range(f.shape[0])])          
     assert np.abs(a1 - ref).max() < 1e-4
 
-    assert np.allclose(t1, np.arange(500) * 0.03 * 2 * 100)   # time axis includes the stride factor
+    assert np.allclose(t1, np.arange(500) * 0.03 * 2 * 100)   
     assert abs(t1[1] - 0.03 * 2 * 100) < 1e-12
 
 
@@ -222,14 +222,14 @@ def test_calc_numba_fast_lookup_is_what_we_expect():
     w = rng.normal(size=(6, len(rc))).astype(np.float32)
     q = rng.uniform(rc[0] - 3, rc[-1] + 3, size=5000).astype(np.float32)        # includes out-of-range values
     edges = np.append(rc - dt_fes, rc[-1])
-    k = np.clip(np.searchsorted(edges, q, side="right") - 1, 0, len(rc) - 1)     # bin k = [rc[k]-dt, rc[k])
+    k = np.clip(np.searchsorted(edges, q, side="right") - 1, 0, len(rc) - 1)     
     assert np.array_equal(shifts.calc_numba_fast(q, fes_arr, dt_fes, w), w[:, k])
 
 
 def test_blockwise_acf_equals_unblocked_and_checks_weights():
     with tempfile.TemporaryDirectory() as tmp:
         outs = []
-        for block in (1, 2, None):                  # None = all residues at once (the default)
+        for block in (1, 2, None):                  
             cfg = make_config(tmp + f"/b{block}" if os.makedirs(tmp + f"/b{block}", exist_ok=True) is None else tmp,
                               n_steps=60_000, replicas=1)
             cfg.run.block_residues = block
@@ -247,7 +247,7 @@ def test_blockwise_acf_equals_unblocked_and_checks_weights():
 
 
 def test_single_copy_of_theory_functions():
-    """scaling.py imports the theory functions instead of defining its own copies."""
+   
     from cpmgld.compare import scaling
     from cpmgld.theory import acf_fit
     assert scaling.R1_rho_cpmg is rex.R1_rho_cpmg
@@ -346,7 +346,7 @@ def test_count_transitions():
 
 
 def test_existing_trajectories_in_other_places():
-    """A trajectory you already have is used where it is (no LD), and the ACFs are computed from it."""
+    """A trajectory you already have is used where it is, and the ACFs are computed from it."""
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(tmp + "/a"); os.makedirs(tmp + "/b")
         cfg1 = make_config(tmp + "/a", n_steps=60_000, replicas=1)

@@ -1,5 +1,5 @@
 """Example config. Copy it, change the paths, then:
-    python -m cpmgld fes       example.py     look at the (optionally) tilted FES first
+    python -m cpmgld fes       example.py     look at the (optionally tilted) FES first
     python -m cpmgld run       example.py     LD -> shifts -> ACFs 
     python -m cpmgld check     example.py     check if LD is converged
     python -m cpmgld prescreen example.py     how many residues pass the F-test at each p-value cutoff
@@ -9,12 +9,12 @@
 
 from cpmgld.config import (Config, Experiment, ExperimentDataset, Fit, LD, Nucleus, Plot, Run, System)
 
-data = "data/"                 # your input files (FES, shift tables, experiment)
-project = "/path/to/t4l_cpmg"          # where everything is SAVED: runs/, results/, figures/ (full paths, so it does not atter which folder you start the commands from)
+data = "data/"                         # your input files (FES, shift tables, experiment)
+project = "/path/to/t4l_cpmg"          # where everything is SAVED: runs/, results/, figures/ (full paths, so it does not matter which folder you start the commands from)
                                        
 
 # ---- the tilts: one baseline, the unperturbed FES, and  a sweep of linear slopes -------------------------
-# built-in kinds: none, gaussian_barrier, linear_slope, file; or "module:function"
+# built-in kinds: none, gaussian_barrier, linear_slope, file; or "module:function" (you can add your own)
 perturbations = (
     [{"kind": "none", "label": "0.0"}]
         + [{"kind": "linear_slope", "slope_kT": g, "label": f"{g:g}"}   
@@ -38,7 +38,7 @@ cfg = Config(
         friction=1.0,
         masses=1.0,
         beta=0.41,    # in units of your FES
-        q_init=16.0,  #depends on your FES (start of LD)
+        q_init=16.0,  #starting point on FES of LD
     ),
     systems=[
         System(
@@ -49,8 +49,8 @@ cfg = Config(
             # is run for it.
             # traj_file="/old/runs/q_traj_{label}_{replica}.npy",
             nuclei=[                          # all nuclei share the same LD trajectory
-                # weights: table (n_res, n_bins), n_bins = len(FES grid). name = the experimental dataset name. These are the binned chemical shifts.
-                # acf_file: ACFs you already have, a template with {label} {replica} {nucleus} {system}. `run` skips what exists,
+                # weights: table (n_res, n_bins), n_bins = len(FES grid). -> These are the binned chemical shifts.
+                # acf_file="/old/runs/ACF.npz" -> ACFs you already have, a template with {label} {replica} {nucleus} {system}. `run` skips what exists.
                 # `fit` reads them where they are. 
                 Nucleus(name="CA", weights=f"{data}/shifts/shift_table_CA.npy", corrstride=1),
                 Nucleus(name="Cp", weights=f"{data}/shifts/shift_table_C.npy", corrstride=1),
@@ -61,7 +61,7 @@ cfg = Config(
     experiment=Experiment(
         residues=f"{data}/experimental/residues_164.npy",  #Residues of the system 
         beta_value_cutoff=1e-6,               # F-test p-value cutoff used by `fit`; look at `prescreen` first
-        cutoff_scan=[1e-10, 1e-8, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1],     # cutoffs shown by `prescreen`
+        cutoff_scan=[1e-10, 1e-8, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1],     # cutoffs scanned by `prescreen`
         datasets=[
             ExperimentDataset(name="CA", nu_0=150.9,          # nu_0: Larmor frequency of the nucleus 
                               R_exp=f"{data}/experimental/CA/Rex_exp.pkl", R_exp_err=f"{data}/experimental/CA/Rex_exp_err.pkl",

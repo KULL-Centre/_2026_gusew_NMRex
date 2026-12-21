@@ -26,20 +26,11 @@ def _color_map(dataset_names: Sequence[str]) -> Dict[str, str]:
 
 
 def _x_offsets(n_series: int, gammas: np.ndarray) -> np.ndarray:
-    """Tiny horizontal nudges so overlapping series (which is what agreement
-    looks like) stay visible."""
     spacing = np.min(np.diff(np.sort(gammas))) if len(gammas) > 1 else 1.0
     return (np.arange(n_series) - (n_series - 1) / 2.0) * 0.12 * spacing
 
 
 def plot_alpha_comparison(series, save_fig: bool = False, save_path: str = "alpha_comparison.pdf", colors=None):
-    """
-    Each nucleus's own alpha vs gamma on one axis: if alpha_CA and alpha_Cp
-    overlap, the nuclei agree on the amplitude scale. Points are mean +/- std
-    over replicas.
-
-    series: from alpha_comparison(...).
-    """
     fig, ax = create_fig_42()
 
     names = list(series.keys())
@@ -85,24 +76,7 @@ def plot_alpha_cross_validation(
     save_fig: bool = False,
     save_path: str = "alpha_cross_validation.pdf",
 ):
-    """
-    One panel per nucleus (the data being fit), vs gamma. Colour marks where
-    the alpha came from; filled markers are the nucleus's OWN alpha, hollow
-    markers a BORROWED one (betas refit each time). Points are mean +/- std
-    over replicas.
-
-    quantity="reduced" (default): reduced chi-squared. Own vs borrowed on the
-        same axis, so you can see whether swapping alphas changes which gamma
-        fits best (the minimum staying put means the conclusion does not
-        depend on which nucleus's alpha you use).
-    quantity="delta": only the EXTRA chi-squared paid for the borrowed alpha
-        (0 = as good as its own).
-
-    cv_grid: from cross_validate_alpha_over_grid.
-    logy: log y-axis, for when one point is orders of magnitude above the rest.
-        True = every panel; or a list of nuclei, e.g. logy=["CA"], to use it only
-        on those panels.
-    """
+    
     if quantity not in ("reduced", "delta"):
         raise ValueError("quantity must be 'reduced' or 'delta'.")
 
@@ -195,18 +169,7 @@ def plot_alpha_cross_validation_residues(
     save_fig: bool = False,
     save_path: Optional[str] = None,
 ):
-    """
-    Per-residue chi-squared (chi2 / n_points, the same per-residue number as
-    cpmg_analysis.chi2_per_residue) vs gamma for ONE nucleus's data: its own
-    alpha (filled) against borrowed alpha(s) (hollow), one panel per residue,
-    mean +/- std over replicas. Shows whether a higher overall chi-squared
-    comes from a few residues or from all of them, and which residues react
-    when the alpha is swapped.
-
-    cv_grid: from cross_validate_alpha_over_grid.
-    residue_order: defaults to cpmg_analysis.common_accepted_residues(cv_grid),
-        so residues are lined up BY NAME across gammas.
-    """
+   
     any_cv = next(iter(next(iter(cv_grid.values())).values()))
     series_sources = _series_sources(any_cv, target, sources)
     color_map = _color_map([k for k in any_cv.alphas if k != "global"])
@@ -302,15 +265,8 @@ def plot_residue_overlays_cv(
 ):
     """
     The rescaled theory curves on top of the data, for one gamma and one
-    nucleus: experiment (points with error bars), your two-state exchange
-    fit (black), the theory scaled with the nucleus's OWN alpha (solid) and
-    with a BORROWED alpha (dashed). The betas are refit for every alpha, so
-    each curve is the best that alpha can do for that residue. Curves are
-    the mean over replicas, with a band for the spread. The numbers in each
-    panel are that residue's chi2_res for each curve (mean over replicas).
+    nucleus: experiment (points with error bars) and fit
 
-    all_results: from run_scaling_pipeline_all_gammas (supplies the data).
-    cv_grid: from cross_validate_alpha_over_grid.
     """
     replicas = list(cv_grid[gamma].keys())
     ref_result = all_results[gamma][replicas[0]]

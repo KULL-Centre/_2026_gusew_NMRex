@@ -20,7 +20,7 @@ def _force(q, spl_m, rc, rc_start, width):
     if idx > len(rc) - 2:
         if q > rc_end:
             return -WALL * (q - rc_end)
-        idx = len(rc) - 2                         # q == rc_end exactly
+        idx = len(rc) - 2                         
     d = q - rc[idx]
     return -((3 * spl_m[idx, 0] * d + 2 * spl_m[idx, 1]) * d + spl_m[idx, 2])
 

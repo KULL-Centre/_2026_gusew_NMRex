@@ -2,7 +2,6 @@
     python -m cpmgld jobs      config.py        list every job (system x perturbation x replica)
     python -m cpmgld fes       config.py        plot every system's perturbed FES (check this before running long runs)
     python -m cpmgld run       config.py        run all jobs (run.n_jobs in parallel; --n-jobs N overrides it)
-    python -m cpmgld run       config.py --task K   run only job K (e.g. K=$SLURM_ARRAY_TASK_ID)
     python -m cpmgld check     config.py        check if each LD run is converged to the given FES -> figures
 
     Comparison with experiment ([experiment] section of the config):

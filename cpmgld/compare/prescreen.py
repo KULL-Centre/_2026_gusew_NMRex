@@ -51,10 +51,7 @@ def scan_f_test_alpha(
     dataset_names = list(dataset_names) if dataset_names else [f"dataset_{d}" for d in range(n_datasets)]
     n_residues_raw = len(residues)
 
-    # Placeholder ACF: filter_datasets/run_f_test_all require an ACF entry
-    # per (dataset, residue) as part of their shared interface, but the
-    # F-test statistic itself never reads these values -- they only need
-    # to be non-None and correctly counted.
+   
     dummy_acf_raw = [[np.array([1.0]) for _ in range(n_residues_raw)] for _ in range(n_datasets)]
 
     filtered = cs.filter_datasets(

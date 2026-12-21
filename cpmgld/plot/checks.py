@@ -23,10 +23,6 @@ def _out(cfg, name):
 
 
 def plot_fes_convergence(trajectories, rc, F, beta, title=None):
-    """Is a trajectory sampling the FES it was run on?  trajectories: {name: 1D array of the reaction coordinate}
-    (e.g. {"rep 0": q0, "rep 1": q1}, or just {"old run": q}); rc, F: the FES grid and values; beta: 1/kT.
-    Top: the input FES (black) and the FES estimated from each trajectory. Bottom: estimate minus input, in kT, for the
-    first and second half of each trajectory. Prints and returns (fig, {name: numbers from fes_convergence})."""
     fig, (ax, ax2) = plt.subplots(2, 1, figsize=(6, 6), dpi=150, sharex=True, gridspec_kw={"height_ratios": [2, 1]})
     ax.plot(rc, F, "k", lw=2.5, label="input FES", zorder=5)
     results = {}

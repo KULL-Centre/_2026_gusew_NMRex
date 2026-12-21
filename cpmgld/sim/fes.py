@@ -26,7 +26,7 @@ def gaussian_barrier(rc, F, *, beta, A_kT, x0, sigma, **_):
 
 
 def linear_slope(rc, F, *, beta, slope_kT, pivot=None, **_):
-    """Add a linear tilt, slope_kT kT per unit rc, about `pivot` (default: middle of the grid)."""
+    """Add a linear tilt, slope_kT kT per unit rc."""
     pivot = 0.5 * (rc[0] + rc[-1]) if pivot is None else pivot
     return F + slope_kT / beta * (rc - pivot)
 
