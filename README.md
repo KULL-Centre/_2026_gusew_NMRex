@@ -1,3 +1,4 @@
+# _2026_gusew_NMRex
 # Modeling protein chemical exchange dynamics probed by NMR relaxation dispersion
 
 This repository contains `cpmgld`, the Python package and the Jupyter notebooks that were used in the work **Modeling protein chemical exchange dynamics probed by NMR relaxation dispersion**. 
