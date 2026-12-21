@@ -10,3 +10,8 @@ figures*/!data/**/*.npy
 !data/**/*.npy
 !data/**/*.npz
 !data/**/*.pkl
+
+# keep the data files
+!data/**/*.npy
+!data/**/*.npz
+!data/**/*.pkl
